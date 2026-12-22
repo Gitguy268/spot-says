@@ -1,0 +1,23 @@
+name: Something is wrong
+description: The page fails, or a translation makes no sense
+labels: [bug]
+body:
+  - type: textarea
+    id: file
+    attributes:
+      label: The file
+      description: Sound, photo or video, its format, and what the dog was doing. Only attach it if you are happy for it to be public.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What the page said
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+    validations:
+      required: true

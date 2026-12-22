@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; media-src blob:; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'">
+<title>Spot Says: what is your dog saying?</title>
+<meta name="description" content="Upload a sound, photo or video of your dog and get a guess in words. Runs entirely in your browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <p class="name">Spot Says</p>
+  <div class="lang" role="group" aria-label="Language / Taal">
+    <button type="button" data-lang="en" aria-pressed="true" lang="en">English</button>
+    <button type="button" data-lang="nl" aria-pressed="false" lang="nl">Nederlands</button>
+  </div>
+</header>
+<main>
+  <h1 data-t="title"></h1>
+  <p class="intro" data-t="intro"></p>
+
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept="audio/*,video/*,image/*">
+    <strong data-t="choose"></strong>
+    <span data-t="drop"></span>
+  </label>
+
+  <section class="stage" id="stage" hidden>
+    <div class="bubble" id="bubble" aria-live="polite">
+      <p class="say" id="say"></p>
+    </div>
+    <div class="media" id="media"></div>
+    <p class="status" id="status" role="status"></p>
+    <progress id="progress" hidden></progress>
+    <div class="facts" id="facts" hidden>
+      <p id="noticed"></p>
+      <h2 data-t="guesses"></h2>
+      <ul id="ranking"></ul>
+      <p class="how" id="how"></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p data-t="honest"></p>
+  <p data-t="private"></p>
+  <p><a href="https://github.com/Gitguy268/spot-says" data-t="source"></a></p>
+</footer>
+<noscript>This page needs JavaScript. / Deze pagina heeft JavaScript nodig.</noscript>
+</body>
+</html>

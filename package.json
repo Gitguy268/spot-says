@@ -1,0 +1,18 @@
+{
+  "name": "spot-says",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "test": "node test/text.mjs && node test/site.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/anybody": "5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
+    "@huggingface/transformers": "4.3.2",
+    "onnxruntime-web": "1.31.1",
+    "playwright": "1.66.0"
+  }
+}

@@ -1,0 +1,72 @@
+/* Dogs see blue and yellow and no red, so that is the whole palette. */
+@font-face { font-family: Anybody; src: url(fonts/anybody.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(fonts/atkinson.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+:root {
+  --sky: #c9dbff; --blue: #1d4ed0; --deep: #0f2a6b; --yellow: #ffd23c; --pale: #f1f5ff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--sky); color: var(--deep); font: 1.0625rem/1.5 Atkinson, system-ui, sans-serif; }
+header, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; }
+.name { margin: 0; font: 800 1.25rem/1 Anybody, sans-serif; }
+.lang { display: flex; gap: .25rem; }
+.lang button { font: inherit; color: inherit; background: none; border: 0; border-radius: .4rem; padding: .5rem .75rem; min-height: 2.75rem; cursor: pointer; }
+.lang button[aria-pressed=true] { background: var(--deep); color: #fff; }
+main { flex: 1; }
+h1 { font: 850 clamp(2.4rem, 8.5vw, 5.25rem)/1.05 Anybody, sans-serif; font-stretch: 88%; letter-spacing: -.02em; margin: clamp(1rem, 5vw, 3rem) 0 1rem; max-width: 12ch; text-wrap: balance; }
+.intro { max-width: 34rem; margin: 0 0 1.75rem; font-size: 1.1875rem; }
+.drop { display: flex; flex-direction: column; gap: .25rem; justify-content: center; min-height: 11rem; padding: 1.75rem 2rem; background: var(--blue); color: #fff; border-radius: .5rem; cursor: pointer; }
+.drop strong { font: 750 clamp(1.4rem, 4vw, 2rem)/1.1 Anybody, sans-serif; }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop:hover { background: #1a45b8; }
+.drop.over { background: var(--deep); }
+.drop:focus-within, button:focus-visible, a:focus-visible { outline: 4px solid var(--deep); outline-offset: 3px; }
+.busy .drop { opacity: .55; pointer-events: none; }
+.has-result h1, .has-result .intro { display: none; }
+.has-result .drop { min-height: 0; padding: 1rem 1.25rem; }
+.has-result .drop strong { font-size: 1.125rem; }
+.has-result .drop span { display: none; }
+
+/* The dog's own picture speaks the bubble. */
+.stage { margin-block: 2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.bubble { position: relative; background: var(--yellow); padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: 1.5rem; min-height: 8rem; display: flex; align-items: center; margin-bottom: 1rem; }
+.bubble::after { content: ""; position: absolute; left: 3rem; top: calc(100% - 1px); width: 2.75rem; height: 2rem; background: inherit; clip-path: polygon(0 0, 100% 0, 15% 100%); }
+.say { margin: 0; font-family: Anybody, sans-serif; line-height: 1.05; overflow-wrap: break-word; text-wrap: balance; min-width: 0; font-size: clamp(1.75rem, 6vw, 3.25rem); font-weight: 550; font-stretch: 85%; }
+/* Louder dog, wider and heavier letters. */
+.say[data-level=low] { font-weight: 380; font-stretch: 78%; }
+.say[data-level=high] { font-weight: 900; font-stretch: 118%; }
+.bubble.waiting .say { font-weight: 300; }
+.bubble.fresh { animation: speak .35s cubic-bezier(.2, 1.3, .5, 1) both; transform-origin: 4rem 100%; }
+@keyframes speak { from { transform: scale(.85); } }
+.media { min-width: 0; }
+.media img, .media video { display: block; max-width: 100%; max-height: 60vh; border-radius: .5rem; }
+.media audio { width: 100%; }
+.media canvas { display: block; width: 100%; height: 7rem; }
+.status { margin: 0; min-height: 1.5em; }
+progress { width: 100%; height: .6rem; accent-color: var(--blue); }
+.facts { background: var(--pale); padding: 1.5rem; border-radius: .5rem; }
+.facts > :first-child { margin-top: 0; }
+.facts > :last-child { margin-bottom: 0; }
+.facts h2 { font: 700 1.125rem/1.2 Anybody, sans-serif; margin: 1.5rem 0 .75rem; }
+.facts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.facts li { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; }
+.facts li meter { grid-column: 1 / -1; }
+.facts meter { width: 100%; height: .6rem; appearance: none; background: var(--sky); border: 0; border-radius: .3rem; overflow: hidden; }
+.facts meter::-webkit-meter-bar { background: var(--sky); border: 0; height: .6rem; border-radius: .3rem; }
+.facts meter::-webkit-meter-optimum-value { background: var(--blue); }
+.facts meter::-moz-meter-bar { background: var(--blue); }
+.how { font-size: .9375rem; }
+footer { padding-block: 2rem; font-size: .9375rem; }
+footer p { margin: 0 0 .5rem; max-width: 44rem; }
+a { color: inherit; }
+@media (min-width: 52rem) {
+  .stage { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto 1fr; column-gap: 3rem; align-items: start; }
+  .media { grid-column: 1; grid-row: 1 / span 4; }
+  .bubble { grid-column: 2; margin: 0; min-height: 13rem; }
+  .bubble::after { left: auto; right: calc(100% - 1px); top: 3rem; width: 2rem; height: 2.75rem; clip-path: polygon(100% 0, 100% 100%, 0 15%); }
+  .bubble.fresh { transform-origin: 0 4rem; }
+  .status, progress, .facts { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .bubble.fresh { animation: none; } }

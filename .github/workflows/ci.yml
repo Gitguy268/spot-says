@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - name: Copy the libraries, and check that the fonts match the pinned packages
+        run: npm run vendor && git diff --exit-code site/fonts
+      - run: npx playwright install --with-deps chromium firefox
+      - run: node test/text.mjs
+      - run: node test/site.mjs chromium
+      - run: node test/site.mjs firefox
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python test/test_models.py
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --exclude localhost --exclude 'github\.com/Gitguy268/spot-says/(issues/new|security/advisories/new)' README.md CONTRIBUTING.md SECURITY.md NOTICE

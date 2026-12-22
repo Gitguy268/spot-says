@@ -1,0 +1,46 @@
+{
+ "labels": {
+  "activity": [
+   "rest",
+   "alerting to sounds",
+   "seeking attention",
+   "playing with human",
+   "playing with other animals",
+   "playing with toy",
+   "begging for food",
+   "taking shower"
+  ],
+  "arousal": [
+   "low",
+   "medium",
+   "high"
+  ],
+  "valence": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "mood": [
+   "sad",
+   "angry",
+   "relaxed",
+   "happy"
+  ]
+ },
+ "sounds": [
+  "dog",
+  "bark",
+  "yip",
+  "howl",
+  "bow-wow",
+  "growl",
+  "whimper"
+ ],
+ "dogThreshold": 0.05,
+ "temperature": {
+  "activity": 0.987,
+  "arousal": 1.281,
+  "valence": 2.319,
+  "mood": 0.898
+ }
+}

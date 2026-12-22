@@ -1,0 +1,50 @@
+{
+  "rest": {
+    "en": {"low": ["I'm comfy here. Carry on.", "Just resting. All good."], "medium": ["I was resting, you know.", "Give me a minute, I'm settling down."], "high": ["I was trying to sleep here!", "Hey! Some quiet, please!"]},
+    "nl": {"low": ["Ik lig lekker. Ga maar door.", "Even rusten. Alles is goed."], "medium": ["Ik lag net te rusten, hoor.", "Wacht even, ik ga net liggen."], "high": ["Ik probeerde hier te slapen!", "Hé! Een beetje rust, graag!"]}
+  },
+  "alerting to sounds": {
+    "en": {"low": ["I hear something.", "Did you hear that?"], "medium": ["Hold on, someone's walking around.", "Heads up! There's something out there."], "high": ["Hey! Who's there?!", "Everybody up, I heard something!"]},
+    "nl": {"low": ["Ik hoor iets.", "Hoorde jij dat ook?"], "medium": ["Wacht, er loopt daar iemand.", "Let op! Er is daar iets."], "high": ["Hé! Wie is daar?!", "Allemaal opstaan, ik hoorde iets!"]}
+  },
+  "seeking attention": {
+    "en": {"low": ["Hey, I'm here.", "Look at me for a second."], "medium": ["Stop looking at that screen and look at me.", "Can I have a minute of your time?"], "high": ["I'm right here! Look at me!", "Why are you ignoring me?!"]},
+    "nl": {"low": ["Hé, ik ben er ook.", "Kijk eens even naar mij."], "medium": ["Kijk niet naar dat scherm, kijk naar mij.", "Heb je even tijd voor mij?"], "high": ["Ik sta hier! Kijk naar mij!", "Waarom negeer je me?!"]}
+  },
+  "playing with human": {
+    "en": {"low": ["Shall we play a bit?", "Your turn."], "medium": ["Come on, play with me!", "Catch me if you can!"], "high": ["Again! Again! Come on!", "Play with me, right now!"]},
+    "nl": {"low": ["Zullen we even spelen?", "Jij bent aan de beurt."], "medium": ["Kom op, speel met me!", "Pak me dan, als je kan!"], "high": ["Nog een keer! Kom op!", "Speel met me, nu meteen!"]}
+  },
+  "playing with other animals": {
+    "en": {"low": ["Want to play, friend?", "Hello, you there."], "medium": ["Come on, chase me!", "Let's run together!"], "high": ["Run! I'm coming to get you!", "This is the best friend ever!"]},
+    "nl": {"low": ["Wil je spelen, vriend?", "Hallo daar, jij."], "medium": ["Kom op, ren achter me aan!", "Zullen we samen rennen?"], "high": ["Rennen! Ik kom je pakken!", "Dit is mijn allerbeste vriend!"]}
+  },
+  "playing with toy": {
+    "en": {"low": ["This toy is mine.", "The ball was here somewhere."], "medium": ["Look at my toy! Throw it!", "I've got it, and I'm keeping it!"], "high": ["Throw it! Throw it now!", "Best toy ever! Mine!"]},
+    "nl": {"low": ["Dit speeltje is van mij.", "De bal lag hier ergens."], "medium": ["Kijk, mijn speeltje! Gooi het!", "Ik heb hem en ik hou hem!"], "high": ["Gooien! Nu gooien!", "Beste speeltje ooit! Van mij!"]}
+  },
+  "begging for food": {
+    "en": {"low": ["The bowl is empty.", "Looks like dinner time."], "medium": ["That smells good. Can I have some?", "I'm hungry. Feed me, please."], "high": ["Food! I haven't eaten in forever!", "Give me that snack, please, now!"]},
+    "nl": {"low": ["De bak is leeg.", "Volgens mij is het etenstijd."], "medium": ["Dat ruikt lekker. Mag ik wat?", "Ik heb honger. Geef me eten, alsjeblieft."], "high": ["Eten! Ik heb al zo lang niks gehad!", "Geef me dat snoepje, alsjeblieft, nu!"]}
+  },
+  "taking shower": {
+    "en": {"low": ["Do I really need a bath?", "This water is wet."], "medium": ["I don't trust this bath.", "Are we nearly done washing?"], "high": ["Get me out of this bath!", "No more water, please!"]},
+    "nl": {"low": ["Moet ik echt in bad?", "Dit water is nat."], "medium": ["Ik vertrouw dit bad niet.", "Zijn we bijna klaar met wassen?"], "high": ["Haal me uit dit bad!", "Geen water meer, alsjeblieft!"]}
+  },
+  "happy": {
+    "en": ["This is a good day.", "I'm so glad you're here."],
+    "nl": ["Dit is een fijne dag.", "Ik ben zo blij dat je er bent."]
+  },
+  "relaxed": {
+    "en": ["Everything is fine. I'm just watching.", "No hurry. I like it here."],
+    "nl": ["Alles is goed. Ik kijk gewoon wat rond.", "Geen haast. Ik vind het hier fijn."]
+  },
+  "sad": {
+    "en": ["I could use some company.", "Will you come and sit with me?"],
+    "nl": ["Ik kan wel wat gezelschap gebruiken.", "Kom je even bij me zitten?"]
+  },
+  "angry": {
+    "en": ["Please give me some space.", "I don't like this. Back off a little."],
+    "nl": ["Geef me alsjeblieft wat ruimte.", "Dit vind ik niet leuk. Ga even weg."]
+  }
+}

@@ -1,0 +1,42 @@
+Spot Says
+Copyright (c) 2026 Lucas Van De Weerd
+
+The code is under the MIT License (see LICENSE). These parts are not:
+
+site/models/bark.onnx and site/models/mood.onnx
+  CC BY-NC-SA 4.0, because of the EmotionalCanines training data.
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+  bark.onnx is a fine-tuned EfficientAT mn10_as. mood.onnx is a fine-tuned timm convnext_atto.d2_in1k.
+
+site/models/dogsound.onnx
+  EfficientAT mn10_as, unchanged weights, exported to ONNX. MIT, Copyright (c) 2022 Florian Schmid.
+  https://github.com/fschmid56/EfficientAT
+
+Photo of Spot in test/fixtures (spot.jpg, silent.mp4, barking.mp4)
+  CC BY-SA 4.0, Lucas Van De Weerd. https://github.com/Gitguy268/spot-gallery
+
+Training data (not included in this repository, except one bark in test/fixtures)
+  Barkopedia_Dog_Act_Env, ArlingtonCL2, MIT.
+  https://huggingface.co/datasets/ArlingtonCL2/Barkopedia_Dog_Act_Env
+  EmotionalCanines, Dang, Wang, Lekhak and Zhu, ACM Multimedia 2025, CC BY-NC-SA 4.0.
+  https://github.com/tmdang1101/EmotionalCanines
+  Dog_Emotion_Dataset_v2, Dewa, listed as CreativeML OpenRAIL-M, based on a Kaggle dataset.
+  https://huggingface.co/datasets/Dewa/Dog_Emotion_Dataset_v2
+Calibration of the dog-sound threshold
+  ESC-50, Karol J. Piczak, CC BY-NC 3.0. https://github.com/karolpiczak/ESC-50
+
+Idea and part of the English phrase list
+  BarkLM, MIT, Copyright (c) 2026 GudevPatrik. https://github.com/GudevPatrik/BarkLM
+
+Loaded by the page at run time
+  Qwen3.5-0.8B, Apache-2.0, Alibaba Cloud. ONNX version by onnx-community.
+  https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX-OPT
+  opus-mt-en-nl, Apache-2.0, Language Technology Research Group at the University of Helsinki. ONNX version by Xenova.
+  https://huggingface.co/Xenova/opus-mt-en-nl
+
+Copied into site/vendor by the build, and site/fonts, with their licence texts
+  ONNX Runtime Web, MIT, Microsoft Corporation. https://github.com/microsoft/onnxruntime
+  Transformers.js, Apache-2.0, Hugging Face. https://github.com/huggingface/transformers.js
+  Anybody, SIL Open Font License 1.1. https://github.com/Etcetera-Type-Co/Anybody
+  Atkinson Hyperlegible Next, SIL Open Font License 1.1, Braille Institute of America.
+  https://github.com/googlefonts/atkinson-hyperlegible-next

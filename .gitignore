@@ -1,0 +1,11 @@
+# downloads, features and checkpoints
+raw/
+data/
+runs/
+node_modules
+# copied from npm by scripts/vendor.mjs
+site/vendor/
+__pycache__/
+.cache/
+._*
+.DS_Store
