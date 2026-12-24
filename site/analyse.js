@@ -94,11 +94,13 @@ function pixels(src) {
   return out;
 }
 
-/** frames: canvases or images -> mood ranking averaged over them */
+/** frames: canvases or images -> { mood: ranking, signs: { mouth: "open", ... } }, averaged over the frames */
 export async function analyseLook(frames) {
-  const m = await meta, sum = [0, 0, 0, 0];
-  for (const f of frames) (await run("mood", pixels(f), [1, 3, 224, 224])).mood.forEach((v, i) => (sum[i] += v / frames.length));
-  return rank(m.labels.mood, softmax(sum, m.temperature.mood));
+  const m = await meta, sum = {};
+  for (const f of frames) for (const [k, l] of Object.entries(await run("mood", pixels(f), [1, 3, 224, 224]))) sum[k] = l.map((v, i) => v / frames.length + (sum[k]?.[i] ?? 0));
+  const ranked = (k) => rank(m.labels[k], softmax(sum[k], m.temperature[k]));
+  const signs = m.shownSigns.map((k) => [k, ranked(k)[0]]).filter(([, top]) => top.p >= 0.6 && top.label !== "hidden");
+  return { mood: ranked("mood"), signs: Object.fromEntries(signs.map(([k, top]) => [k, top.label])) };
 }
 
 /** Three stills from a loaded <video>, at 20, 50 and 80 percent. */

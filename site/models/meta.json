@@ -25,6 +25,24 @@
    "angry",
    "relaxed",
    "happy"
+  ],
+  "mouth": [
+   "closed",
+   "open"
+  ],
+  "ears": [
+   "up",
+   "hanging"
+  ],
+  "tail": [
+   "high",
+   "low",
+   "hidden"
+  ],
+  "posture": [
+   "standing",
+   "sitting",
+   "lying"
   ]
  },
  "sounds": [
@@ -37,10 +55,20 @@
   "whimper"
  ],
  "dogThreshold": 0.05,
+ "shownSigns": [
+  "mouth",
+  "ears",
+  "tail",
+  "posture"
+ ],
  "temperature": {
   "activity": 0.987,
   "arousal": 1.281,
   "valence": 2.319,
-  "mood": 0.898
+  "mood": 1.11,
+  "mouth": 0.609,
+  "ears": 0.486,
+  "tail": 0.447,
+  "posture": 0.541
  }
 }
