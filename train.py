@@ -1,7 +1,7 @@
 """Train one of the two models on the Mac GPU.
 
 python train.py bark --out runs/bark --steps 2000 --lr 1.5e-4 [--resume]
-python train.py mood --out runs/mood --steps 1500
+python train.py mood --out runs/mood --steps 1500 --start runs/mood-1.0/best.pt --keep 0.3
 Model selection uses held-back training data only; eval.py scores the official test sets.
 """
 import argparse, json, os, time
@@ -13,8 +13,18 @@ import torch.nn.functional as F
 from sklearn.metrics import f1_score
 from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
-from data import groups, windows
-from models import HEADS, WIN, BarkNet, MoodNet
+from data import groups, rows, windows
+from models import HEADS, LOOKS, SIGNS, WIN, BarkNet, MoodNet, sign_index
+
+
+def mixed_loss(out, heads, y, perm, lam, weights):
+    """Cross-entropy over all heads for a mix of two examples; label -1 is skipped."""
+    total = 0
+    for k, h in enumerate(heads):
+        for t, w in ((y[:, k], lam), (y[perm, k], 1 - lam)):
+            if (t >= 0).any():
+                total = total + w * F.cross_entropy(out[h], t, weight=weights[k], ignore_index=-1, label_smoothing=0.1)
+    return total
 
 
 class Barks:
@@ -63,13 +73,7 @@ class Barks:
 
     def loss(self, model, x, y, weights):
         lam = float(np.random.beta(0.3, 0.3)); perm = torch.randperm(len(x), device=x.device)
-        out = model(lam * x + (1 - lam) * x[perm], self.spec_mask)
-        total = 0
-        for k, h in enumerate(self.heads):
-            for t, w in ((y[:, k], lam), (y[perm, k], 1 - lam)):
-                if (t >= 0).any():
-                    total = total + w * F.cross_entropy(out[h], t, weight=weights[k], ignore_index=-1, label_smoothing=0.1)
-        return total
+        return mixed_loss(model(lam * x + (1 - lam) * x[perm], self.spec_mask), self.heads, y, perm, lam, weights)
 
     @torch.no_grad()
     def predict(self, model, split, device):
@@ -90,19 +94,42 @@ class Barks:
         return [np.bincount(self.y[self.split == "train", k][self.y[self.split == "train", k] >= 0]) for k in range(3)]
 
 
+def qwen_signs(names):
+    """label_signs.py's answers for these photos: [n, 4], -1 = no answer"""
+    said = {}
+    if Path("raw/signs.jsonl").exists():
+        for line in open("raw/signs.jsonl"):
+            r = json.loads(line); said[r["photo"]] = [sign_index(k, r.get(k)) for k in SIGNS]
+    return np.array([said.get(str(n), [-1] * len(SIGNS)) for n in names])
+
+
 class Moods:
-    heads = ["mood"]
+    """Photos with a mood, a few signs, or both; -1 = no label. "test" and "test2" are the mood tests, "check" has signs by eye."""
+    heads = list(LOOKS)
 
     def __init__(self, seed=0):
         a, b = np.load("data/mood_train.npz"), np.load("data/mood_test.npz")
         p = np.random.default_rng(seed).permutation(len(a["y"])); n = len(p) // 10
-        ax, ay = a["x"], a["y"]
-        self.sets = {"dev": (ax[p[:n]], ay[p[:n]]), "train": (ax[p[n:]], ay[p[n:]]), "test": (b["x"], b["y"])}
+        ay = np.c_[a["y"], qwen_signs([f"train/{i}" for i in range(len(a["y"]))])]
+        m = np.load("data/more.npz"); x = np.load("data/more.npy", mmap_mode="r"); s = m["split"]
+        said = qwen_signs(m["name"])
+        y = np.c_[m["mood"], np.where(m["signs"] >= 0, m["signs"], said)]  # labels by people go first
+        five = np.char.startswith(m["name"], "five/")
+        eye = {r["photo"]: [sign_index(k, r[k]) for k in SIGNS] for r in rows("test/signs.csv")}
+        at = lambda keep: np.where(keep)[0]
+        c = at(s == "check"); cy = np.array([[-1] + eye[str(k)] for k in m["name"][c]])
+        none = np.full((len(b["y"]), len(SIGNS)), -1)
+        ax = a["x"]; del a
+        self.parts = [(ax, ay, p[n:], 0.5), (x, y, at((s == "train") & five), 0.3), (x, y, at((s == "train") & ~five), 0.2)]
+        self.sets = {"dev": [(ax, ay, p[:n]), (x, y, at(s == "dev"))], "test": [(b["x"], np.c_[b["y"], none], np.arange(len(b["y"])))],
+                     "test2": [(x, np.c_[m["mood"], np.full((len(x), len(SIGNS)), -1)], at((s == "test") & (m["mood"] >= 0)))],
+                     "check": [(x[c], cy, np.arange(len(c)))]}
 
     def batch(self, rng, n):
-        x, y = self.sets["train"]
-        idx = rng.integers(len(y), size=n)
-        return torch.from_numpy(x[idx]).permute(0, 3, 1, 2), torch.from_numpy(y[idx])
+        xs, ys = [], []
+        for x, y, idx, share in self.parts:
+            i = np.sort(rng.choice(idx, round(n * share))); xs.append(x[i]); ys.append(y[i])
+        return torch.from_numpy(np.concatenate(xs)).permute(0, 3, 1, 2), torch.from_numpy(np.concatenate(ys))
 
     def loss(self, model, x, y, weights):
         n = len(x); x = x.float() / 255
@@ -118,19 +145,27 @@ class Moods:
         x = (x - x.mean((1, 2, 3), keepdim=True)) * c + x.mean((1, 2, 3), keepdim=True)
         x = ((x - x.mean(1, keepdim=True)) * g + x.mean(1, keepdim=True)).clamp(0, 1)
         lam = float(np.random.beta(0.2, 0.2)); perm = torch.randperm(n, device=x.device)
-        out = model(lam * x + (1 - lam) * x[perm])
-        ce = lambda t: F.cross_entropy(out, t, label_smoothing=0.1)
-        return lam * ce(y) + (1 - lam) * ce(y[perm])
+        return mixed_loss(model(lam * x + (1 - lam) * x[perm]), self.heads, y, perm, lam, weights)
 
     @torch.no_grad()
     def predict(self, model, split, device):
-        x, y = self.sets[split]
-        x = torch.from_numpy(x[:, 16:240, 16:240]).permute(0, 3, 1, 2)
-        l = torch.cat([model(b.to(device).float() / 255).float().cpu() for b in x.split(64)]).numpy()
-        return {"mood": (l, y, np.arange(len(y)))}
+        logits, labels = {h: [] for h in self.heads}, []
+        for x, y, idx in self.sets[split]:
+            for i in range(0, len(idx), 64):
+                k = np.sort(idx[i:i + 64]); labels.append(y[k])
+                out = model(torch.from_numpy(x[k][:, 16:240, 16:240]).permute(0, 3, 1, 2).to(device).float() / 255)
+                for h in self.heads:
+                    logits[h].append(out[h].float().cpu().numpy())
+        y = np.concatenate(labels); res = {}
+        for k, h in enumerate(self.heads):
+            keep = np.where(y[:, k] >= 0)[0]
+            if len(keep):
+                res[h] = (np.concatenate(logits[h])[keep], y[keep, k], keep)
+        return res
 
     def counts(self):
-        return [np.bincount(self.sets["train"][1])]
+        y = np.concatenate([y[i] for _, y, i, _ in self.parts])
+        return [np.bincount(c[c >= 0], minlength=len(LOOKS[h])) for h, c in zip(self.heads, y.T)]
 
 
 def make(kind, pretrained=True):
@@ -141,6 +176,12 @@ def make(kind, pretrained=True):
 
 def scores(pred):
     return {h: round(float(f1_score(y, l.argmax(1), average="macro")), 4) for h, (l, y, _) in pred.items()}
+
+
+def mix(new, old, share):
+    """new = share * old + (1 - share) * new, in place. Rows of the last layer that old doesn't have stay as they are."""
+    for k, v in new.items():
+        v[:len(old[k])] = share * old[k] + (1 - share) * v[:len(old[k])]
 
 
 def save(path, obj):
@@ -160,12 +201,19 @@ def main():
     ap.add_argument("--eval-every", type=int, default=250)
     ap.add_argument("--max-hours", type=float, default=6)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--start", help="weights to start from; answers that they don't have yet start at random")
+    ap.add_argument("--keep", type=float, default=0, help="share of the --start weights to mix back in at the end")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(0); np.random.seed(0)
     data = Barks() if a.kind == "bark" else Moods()
-    model = make(a.kind).to(a.device)
-    weights = [torch.tensor((c.sum() / len(c) / c) ** 0.5, dtype=torch.float32, device=a.device) for c in data.counts()]
+    model = make(a.kind)
+    old = torch.load(a.start, map_location="cpu", weights_only=True) if a.start else None
+    if old:
+        mix(model.state_dict(), old, 1)
+    model.to(a.device)
+    # rare answers weigh more, but not without limit: label smoothing would push everything towards an answer without examples
+    weights = [torch.tensor(np.where(c > 0, np.minimum((c.sum() / len(c) / np.maximum(c, 1)) ** 0.5, 3), 0), dtype=torch.float32, device=a.device) for c in data.counts()]
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.05)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 200) * 0.5 * (1 + np.cos(np.pi * min(1, s / a.steps))))
     # averaged weights: the emotion heads have 1,000 clips and jump around between checkpoints
@@ -199,6 +247,10 @@ def main():
                 best = mean; save(out / "best.pt", ema.module.state_dict())
             save(out / "last.pt", {"model": model.state_dict(), "ema": ema.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "step": step, "best": best})
     print("best dev", round(best, 4))
+    if a.keep:
+        w = torch.load(out / "best.pt", map_location="cpu", weights_only=True)
+        save(out / "unmixed.pt", w); mix(w, old, a.keep); save(out / "best.pt", w)
+        model.load_state_dict(w); model.eval(); print("mixed dev", scores(data.predict(model, "dev", a.device)))
 
 
 if __name__ == "__main__":

@@ -4,18 +4,15 @@ python eval.py [--split dev]   (dev = held-back training data, for choosing sett
 Temperatures are always fitted on dev.
 """
 import argparse, json
-from concurrent.futures import ThreadPoolExecutor
 
-import cv2
 import numpy as np
 import torch
 from scipy.optimize import minimize_scalar
 from sklearn.metrics import confusion_matrix, f1_score
 
-from models import HEADS, MOOD
+from data import photo_copies
+from models import HEADS, LOOKS
 from train import Barks, Moods, make
-
-LABELS = {**HEADS, "mood": MOOD}
 
 
 def softmax(l, t=1.0):
@@ -47,37 +44,16 @@ def report(l, y, t):
             "ece": round(ece(p, y), 3), "confusion": confusion_matrix(y, pred, labels=range(l.shape[1])).tolist()}
 
 
-def photo_copies(train, test, device):
-    """True for test photos that are an edited copy (rotated, mirrored, recoloured) of a training photo: the ten most
-    similar training photos are compared on matching key points that fit one rotation, scale and shift."""
-    net = make("mood")  # ImageNet weights, before any mood training
-    net.net.reset_classifier(0); net.eval().to(device)
-
-    @torch.no_grad()
-    def embed(x):
-        x = torch.from_numpy(x[:, 16:240, 16:240]).permute(0, 3, 1, 2)
-        return torch.nn.functional.normalize(torch.cat([net(b.to(device).float() / 255).cpu() for b in x.split(64)]), dim=1)
-
-    near = (embed(test) @ embed(train).T).topk(10).indices.numpy()
-
-    def copied(i):
-        sift, match = cv2.SIFT_create(300), cv2.BFMatcher()
-        views = [sift.detectAndCompute(cv2.cvtColor(v, cv2.COLOR_RGB2GRAY), None) for v in (test[i], test[i][:, ::-1].copy())]
-        for j in near[i]:
-            kt, dt = sift.detectAndCompute(cv2.cvtColor(train[j], cv2.COLOR_RGB2GRAY), None)
-            for kv, dv in views:
-                if dt is None or dv is None or len(dt) < 2 or len(dv) < 2:
-                    continue
-                m = [p[0] for p in match.knnMatch(dv, dt, k=2) if p[0].distance < 0.75 * p[1].distance]
-                if len(m) >= 12:
-                    src, dst = np.float32([kv[p.queryIdx].pt for p in m]), np.float32([kt[p.trainIdx].pt for p in m])
-                    _, inliers = cv2.estimateAffinePartial2D(src, dst, ransacReprojThreshold=4)
-                    if inliers is not None and inliers.sum() >= 12:
-                        return True
-        return False
-
-    with ThreadPoolExecutor(6) as pool:
-        return np.array(list(pool.map(copied, range(len(test)))))
+def signs_by_eye(pred):
+    """Scores on the photos in test/signs.csv. A sign goes on the page from 0.70 balanced accuracy, and only the answers
+    that occur at least 10 times there count, because fewer say nothing."""
+    out = {}
+    for h, (l, y, _) in pred.items():
+        n = np.bincount(y, minlength=l.shape[1]); use = np.where(n >= 10)[0]; keep = np.isin(y, use)
+        recall = [float((l[y == c].argmax(1) == c).mean()) for c in use]
+        out[h] = {"n": int(keep.sum()), "recall": {LOOKS[h][c]: round(r, 2) for c, r in zip(use, recall)},
+                  "balanced_accuracy": round(float(np.mean(recall)), 3), "too_few": [LOOKS[h][c] for c in range(l.shape[1]) if n[c] < 10]}
+    return out
 
 
 def main():
@@ -99,13 +75,20 @@ def main():
                 near = (emb[idx] @ emb[(d["split"] == "train") & (data.y[:, 0] >= 0)].T).max(1) > 0.9
                 res["scores"]["activity_without_near_duplicates"] = report(l[~near], y[~near], t)
             if h == "mood" and a.split == "test":
-                copy = photo_copies(data.sets["train"][0], data.sets["test"][0], a.device)
+                x, _, i, _ = data.parts[0]
+                copy = photo_copies(x[i], data.sets["test"][0][0])
                 res["scores"]["mood_without_copies"] = report(l[~copy], y[~copy], t)
+                res["scores"]["mood_other_source"] = report(*data.predict(model, "test2", a.device)["mood"][:2], t)
+        if kind == "mood":
+            for h, d in dev.items():
+                res["temperature"][h] = round(temperature(*d[:2]), 3)
+            res["signs"] = signs_by_eye(data.predict(model, "check", a.device))
     if a.split == "test":
         json.dump(res, open("results.json", "w"), indent=1)
     for h, s in res["scores"].items():
         print(h, {k: v for k, v in s.items() if k != "confusion"}, "T", res["temperature"].get(h))
         print(np.array(s["confusion"]))
+    print(json.dumps(res["signs"], indent=1))
 
 
 if __name__ == "__main__":

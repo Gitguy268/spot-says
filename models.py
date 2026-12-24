@@ -10,11 +10,22 @@ import torch.nn.functional as F
 import torchaudio
 from torchvision.ops.misc import ConvNormActivation
 
+import label_signs
+
 ACTIVITY = ["rest", "alerting to sounds", "seeking attention", "playing with human", "playing with other animals",
             "playing with toy", "begging for food", "taking shower"]
 AROUSAL = ["low", "medium", "high"]
 VALENCE = ["negative", "neutral", "positive"]
 MOOD = ["sad", "angry", "relaxed", "happy"]  # dataset order
+# Qwen took nearly all bared teeth for an open mouth and almost never saw flat ears, so the model doesn't answer those
+SIGNS = {k: [w for w in v if w not in ("teeth", "flat")] for k, v in label_signs.SIGNS.items()}
+LOOKS = {"mood": MOOD, **SIGNS}  # what the photo model answers
+
+
+def sign_index(sign, word):
+    """-1 = no label. Bared teeth count as an open mouth."""
+    word = "open" if word == "teeth" else word
+    return SIGNS[sign].index(word) if word in SIGNS[sign] else -1
 HEADS = {"activity": ACTIVITY, "arousal": AROUSAL, "valence": VALENCE}
 SR = 16000
 WIN = 5 * SR  # mn10 was trained on 10 s; below 5 s its outputs saturate
@@ -138,13 +149,13 @@ class DogSound(nn.Module):
 
 
 class MoodNet(nn.Module):
-    """[B, 3, 224, 224] in 0..1 -> [B, 4] logits."""
+    """[B, 3, 224, 224] in 0..1 -> logits for the mood [B, 4] and for each sign."""
 
     def __init__(self, pretrained=False):
         super().__init__()
-        self.net = timm.create_model("convnext_atto.d2_in1k", pretrained=pretrained, num_classes=len(MOOD), drop_path_rate=0.1)
+        self.net = timm.create_model("convnext_atto.d2_in1k", pretrained=pretrained, num_classes=sum(map(len, LOOKS.values())), drop_path_rate=0.1)
         self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406])[None, :, None, None], False)
         self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225])[None, :, None, None], False)
 
     def forward(self, x):
-        return self.net((x - self.mean) / self.std)
+        return dict(zip(LOOKS, self.net((x - self.mean) / self.std).split([len(v) for v in LOOKS.values()], 1)))

@@ -46,5 +46,9 @@
   "angry": {
     "en": ["Please give me some space.", "I don't like this. Back off a little."],
     "nl": ["Geef me alsjeblieft wat ruimte.", "Dit vind ik niet leuk. Ga even weg."]
+  },
+  "unsure": {
+    "en": {"low": {"negative": ["Something is bothering me a bit.", "I'm not so keen on this."], "neutral": ["Just letting you know I'm here.", "Hm. That's all I have to say."], "positive": ["Life is fine like this.", "I'm quite pleased, thanks."]}, "medium": {"negative": ["I don't like this. Will you help?", "Hey, this isn't nice."], "neutral": ["Hello! Are you listening?", "I have something to say."], "positive": ["This is fun!", "I like this. More, please."]}, "high": {"negative": ["Stop! I really don't like this!", "This is too much for me!"], "neutral": ["Hey! Hey! Hey!", "Listen to me, this is important!"], "positive": ["Yes! Yes! This is great!", "I'm so happy I have to shout!"]}},
+    "nl": {"low": {"negative": ["Er zit me iets dwars.", "Dit vind ik niet zo leuk."], "neutral": ["Ik laat even weten dat ik er ben.", "Hm. Meer heb ik niet te zeggen."], "positive": ["Zo is het leven goed.", "Ik ben best tevreden, dank je."]}, "medium": {"negative": ["Dit vind ik niet fijn. Help je even?", "Hé, dit is niet leuk."], "neutral": ["Hallo! Luister je?", "Ik wil iets zeggen."], "positive": ["Dit is leuk!", "Dit vind ik fijn. Meer, graag."]}, "high": {"negative": ["Stop! Dit vind ik echt niet leuk!", "Dit is me te veel!"], "neutral": ["Hé! Hé! Hé!", "Luister naar me, dit is belangrijk!"], "positive": ["Ja! Ja! Dit is geweldig!", "Ik ben zo blij dat ik moet roepen!"]}}
   }
 }

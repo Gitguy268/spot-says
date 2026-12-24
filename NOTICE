@@ -4,7 +4,8 @@ Copyright (c) 2026 Lucas Van De Weerd
 The code is under the MIT License (see LICENSE). These parts are not:
 
 site/models/bark.onnx and site/models/mood.onnx
-  CC BY-NC-SA 4.0, because of the EmotionalCanines training data.
+  CC BY-NC-SA 4.0. bark.onnx because of the EmotionalCanines training data. mood.onnx may not be used commercially
+  because of DogFLW, and has the same licence for simplicity.
   https://creativecommons.org/licenses/by-nc-sa/4.0/
   bark.onnx is a fine-tuned EfficientAT mn10_as. mood.onnx is a fine-tuned timm convnext_atto.d2_in1k.
 
@@ -22,6 +23,14 @@ Training data (not included in this repository, except one bark in test/fixtures
   https://github.com/tmdang1101/EmotionalCanines
   Dog_Emotion_Dataset_v2, Dewa, listed as CreativeML OpenRAIL-M, based on a Kaggle dataset.
   https://huggingface.co/datasets/Dewa/Dog_Emotion_Dataset_v2
+  Dog Emotions, 5 classes, Doug Andrade, listed as CC0. A cleaned version of Dog Emotions Prediction, with photos from Flickr.
+  https://www.kaggle.com/datasets/dougandrade/dog-emotions-5-classes
+  DogFLW, Martvel, Zamansky, Pedretti, Canori, Shimshoni and Bremhorst, Scientific Reports 2025, CC BY-NC 4.0.
+  https://github.com/martvelge/DogFLW
+  DogPoseCV, Jason Stock and Tom Cavey, Apache-2.0, labels for photos of the Stanford Dogs dataset.
+  https://huggingface.co/datasets/stockeh/dog-pose-cv
+  Some of the signs in the photos were labelled by Qwen3.5-4B, Apache-2.0, Alibaba Cloud.
+  https://huggingface.co/Qwen/Qwen3.5-4B
 Calibration of the dog-sound threshold
   ESC-50, Karol J. Piczak, CC BY-NC 3.0. https://github.com/karolpiczak/ESC-50
 

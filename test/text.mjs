@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { clean, firstPerson, fixDutch, forDutch } from "../site/text.js";
 assert.equal(firstPerson("Your dog is lying on a couch, looking directly at the camera with a calm expression."), "I'm lying on a couch, looking directly at you.");
 assert.equal(firstPerson("Your dog is panting with its tongue out, sitting on grass"), "I'm panting with my tongue out, sitting on grass.");
@@ -17,4 +18,7 @@ assert.equal(clean(""), null);
 assert.equal(firstPerson("Your dog is lying down on a grassy field with its mouth open, appearing relaxed."), "I'm lying down on a grassy field with my mouth open.");
 assert.equal(firstPerson("Your dog is on a couch, looking up with an open mouth as if it's about to bark or yawn."), "I'm on a couch, looking up with an open mouth.");
 assert.equal(firstPerson("Your dog is sitting in front of a fireplace with a dog on a blanket."), null);
+
+const list = JSON.parse(readFileSync(new URL("../site/phrases.json", import.meta.url)));
+for (const lang of ["en", "nl"]) for (const level of ["low", "medium", "high"]) for (const feeling of ["negative", "neutral", "positive"]) assert(list.unsure[lang][level][feeling].length >= 2);
 console.log("ok");

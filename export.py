@@ -8,7 +8,7 @@ import onnxruntime as ort
 import torch
 from torch import nn
 
-from models import HEADS, MOOD, WIN, BarkNet, DogSound, MoodNet
+from models import HEADS, LOOKS, WIN, BarkNet, DogSound, MoodNet
 
 OUT = Path("site/models")
 SOUNDS = ["dog", "bark", "yip", "howl", "bow-wow", "growl", "whimper"]
@@ -49,6 +49,7 @@ if __name__ == "__main__":
     export("dogsound", DogSound("raw/mn10_as.pt"), wav, ["output"])
     if Path("runs/mood/best.pt").exists():
         mood = MoodNet(); mood.load_state_dict(torch.load("runs/mood/best.pt", map_location="cpu", weights_only=True))
-        export("mood", mood, torch.rand(1, 3, 224, 224), ["mood"])
-    t = json.load(open("results.json"))["temperature"] if Path("results.json").exists() else {k: 1 for k in [*HEADS, "mood"]}
-    json.dump({"labels": {**HEADS, "mood": MOOD}, "sounds": SOUNDS, "dogThreshold": DOG_THRESHOLD, "temperature": t}, open(OUT / "meta.json", "w"), indent=1)
+        export("mood", mood, torch.rand(1, 3, 224, 224), list(LOOKS))
+    res = json.load(open("results.json"))
+    shown = [h for h, s in res["signs"].items() if s["balanced_accuracy"] >= 0.7]
+    json.dump({"labels": {**HEADS, **LOOKS}, "sounds": SOUNDS, "dogThreshold": DOG_THRESHOLD, "shownSigns": shown, "temperature": res["temperature"]}, open(OUT / "meta.json", "w"), indent=1)

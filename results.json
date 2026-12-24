@@ -3,7 +3,11 @@
   "activity": 0.987,
   "arousal": 1.281,
   "valence": 2.319,
-  "mood": 0.898
+  "mood": 1.11,
+  "mouth": 0.609,
+  "ears": 0.486,
+  "tail": 0.447,
+  "posture": 0.541
  },
  "scores": {
   "activity": {
@@ -250,77 +254,154 @@
   },
   "mood": {
    "n": 800,
-   "macro_f1": 0.864,
+   "macro_f1": 0.887,
    "ci95": [
-    0.84,
-    0.887
+    0.863,
+    0.907
    ],
-   "accuracy": 0.864,
+   "accuracy": 0.887,
    "most_common_class": 0.253,
-   "ece": 0.029,
+   "ece": 0.063,
    "confusion": [
     [
-     174,
+     179,
      0,
-     22,
-     1
+     16,
+     2
     ],
     [
-     5,
-     172,
-     7,
-     15
-    ],
-    [
-     32,
      4,
-     157,
-     9
+     180,
+     3,
+     12
     ],
     [
-     1,
-     6,
+     31,
+     5,
+     161,
+     5
+    ],
+    [
+     2,
      7,
-     188
+     3,
+     190
     ]
    ]
   },
   "mood_without_copies": {
    "n": 568,
-   "macro_f1": 0.801,
+   "macro_f1": 0.837,
    "ci95": [
-    0.766,
-    0.837
+    0.804,
+    0.87
    ],
-   "accuracy": 0.82,
+   "accuracy": 0.854,
    "most_common_class": 0.347,
-   "ece": 0.06,
+   "ece": 0.058,
    "confusion": [
     [
-     66,
+     71,
      0,
-     19,
-     1
+     13,
+     2
     ],
     [
-     4,
-     68,
+     3,
+     76,
+     3,
+     10
+    ],
+    [
+     31,
+     5,
+     156,
+     5
+    ],
+    [
+     2,
      7,
-     13
-    ],
-    [
-     32,
-     4,
-     152,
-     9
-    ],
-    [
-     1,
-     6,
-     6,
-     180
+     2,
+     182
     ]
    ]
+  },
+  "mood_other_source": {
+   "n": 926,
+   "macro_f1": 0.625,
+   "ci95": [
+    0.593,
+    0.656
+   ],
+   "accuracy": 0.658,
+   "most_common_class": 0.285,
+   "ece": 0.118,
+   "confusion": [
+    [
+     128,
+     8,
+     78,
+     3
+    ],
+    [
+     31,
+     63,
+     51,
+     56
+    ],
+    [
+     63,
+     11,
+     168,
+     2
+    ],
+    [
+     2,
+     11,
+     1,
+     250
+    ]
+   ]
+  }
+ },
+ "signs": {
+  "mouth": {
+   "n": 238,
+   "recall": {
+    "closed": 0.95,
+    "open": 0.98
+   },
+   "balanced_accuracy": 0.962,
+   "too_few": []
+  },
+  "ears": {
+   "n": 183,
+   "recall": {
+    "up": 1.0,
+    "hanging": 0.94
+   },
+   "balanced_accuracy": 0.972,
+   "too_few": []
+  },
+  "tail": {
+   "n": 230,
+   "recall": {
+    "high": 0.73,
+    "low": 0.8,
+    "hidden": 0.94
+   },
+   "balanced_accuracy": 0.823,
+   "too_few": []
+  },
+  "posture": {
+   "n": 158,
+   "recall": {
+    "standing": 0.88,
+    "sitting": 0.94,
+    "lying": 0.91
+   },
+   "balanced_accuracy": 0.907,
+   "too_few": []
   }
  }
 }
