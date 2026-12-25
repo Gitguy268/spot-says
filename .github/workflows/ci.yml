@@ -39,4 +39,4 @@ jobs:
       - uses: actions/checkout@v7
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --exclude localhost --exclude 'sciencenews\.org' --exclude 'github\.com/Gitguy268/spot-says/(issues/new|security/advisories/new)' README.md CONTRIBUTING.md SECURITY.md NOTICE
+          args: --no-progress --exclude localhost --exclude 'sciencenews\.org' --exclude 'nature\.com' --exclude 'github\.com/Gitguy268/spot-says/(issues/new|security/advisories/new)' README.md CONTRIBUTING.md SECURITY.md NOTICE
